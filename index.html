@@ -83,6 +83,13 @@ let dataArsip=[];try{dataArsip=JSON.parse(localStorage.getItem('rose_arsip')||lo
 let pilihanArsip=new Set(),pilihanGabung=new Set(),pilihanPerhitungan=new Set();
 let editId=null,fotoData='',lastHit=null,lastText='';
 let mapReady=false;
+const SB_URL='https://nyuvqupcqahnkatuadgl.supabase.co';
+const SB_KEY='sb_publishable_MG-1gpbwUqJyXkfo0-txoQ_6bMr6yd_';
+function sbSave(id,val){fetch(SB_URL+'/rest/v1/rose_store?id=eq.'+id,{method:'PATCH',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({data:JSON.parse(val),updated_at:new Date().toISOString()})}).catch(function(e){console.log('ROSE online gagal simpan',e)});}
+const _setItem=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){_setItem(k,v);if(k=='rose')sbSave('objek',v);if(k=='rose_arsip')sbSave('arsip',v);};
+async function sbLoad(){try{let r=await fetch(SB_URL+'/rest/v1/rose_store?select=id,data',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});let j=await r.json();j.forEach(function(row){if(row.id=='objek'){if(Array.isArray(row.data)&&row.data.length){dataSudah=row.data;_setItem('rose',JSON.stringify(row.data));}else if(dataSudah.length){sbSave('objek',JSON.stringify(dataSudah));}}if(row.id=='arsip'){if(Array.isArray(row.data)&&row.data.length){dataArsip=row.data;_setItem('rose_arsip',JSON.stringify(row.data));}else if(dataArsip.length){sbSave('arsip',JSON.stringify(dataArsip));}}});render();renderArsip();}catch(e){console.log('ROSE online gagal ambil',e);}}
+sbLoad();
 function fm(n){return "Rp "+Math.round(n||0).toLocaleString("id-ID")}
 function terbilang(n){n=Math.round(n||0);if(n==0)return 'Nol';let a=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas'];function t(x){if(x<12)return a[x];if(x<20)return t(x-10)+' Belas';if(x<100)return t(Math.floor(x/10))+' Puluh '+t(x%10);if(x<200)return 'Seratus '+t(x-100);if(x<1000)return t(Math.floor(x/100))+' Ratus '+t(x%100);if(x<2000)return 'Seribu '+t(x-1000);if(x<1000000)return t(Math.floor(x/1000))+' Ribu '+t(x%1000);if(x<1000000000)return t(Math.floor(x/1000000))+' Juta '+t(x%1000000);return t(Math.floor(x/1000000000))+' Miliar '+t(x%1000000000);}return t(n).replace(/\s+/g,' ').trim();}
 function angkaHuruf(n){let m={1:'satu',2:'dua',3:'tiga',4:'empat',5:'lima',6:'enam',7:'tujuh',8:'delapan',9:'sembilan',10:'sepuluh'};return m[n]||n;}
