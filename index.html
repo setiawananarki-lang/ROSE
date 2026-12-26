@@ -240,5 +240,71 @@ if(!document.getElementById('tglPerhitungan').value){let t=new Date();document.g
 if(!document.getElementById('tglGabung').value){let t=new Date();document.getElementById('tglGabung').value=t.toISOString().split('T')[0];}
 fj();og();fjForm();ogForm();render();renderTagih();
 </script>
+<script>
+// === STATUS + PENGINGAT TANGGAL + KELUAR ===
+const STATUS_LIST=['Belum','Pemberitahuan 1','Pemberitahuan 2','Pemberitahuan 3','Stiker Terpasang','Penertiban','Sudah Terdaftar'];
+const STATUS_WARNA={'Belum':'#E5E7EB','Pemberitahuan 1':'#FEF9C3','Pemberitahuan 2':'#FDE68A','Pemberitahuan 3':'#FDBA74','Stiker Terpasang':'#FECDD3','Penertiban':'#DC2626','Sudah Terdaftar':'#BBF7D0'};
+function statusHTML(d){
+  let st=d.status||'Belum';
+  let h='<select onchange="gantiStatus('+d.id+',this)" style="width:150px;padding:6px;margin:0;font-size:12px;font-weight:700;background:'+(STATUS_WARNA[st]||'#E0E7FF')+';color:'+(st=='Penertiban'?'#fff':'#111')+'">';
+  STATUS_LIST.forEach(function(s){h+='<option'+(s==st?' selected':'')+'>'+s+'</option>';});
+  if(STATUS_LIST.indexOf(st)<0)h+='<option selected>'+st+'</option>';
+  h+='<option value="__isi">✏️ Isi sendiri...</option></select>';
+  if(d.statusTgl){
+    let t=new Date(d.statusTgl+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);
+    let hari=Math.max(0,Math.round((now-t)/86400000));
+    h+='<div style="font-size:11px;color:#666;margin-top:3px;white-space:nowrap">'+t.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' · '+(hari==0?'hari ini':hari+' hari lalu')+'</div>';
+  }
+  return h;
+}
+function gantiStatus(id,el){
+  let d=dataSudah.find(function(x){return x.id==id});if(!d)return;
+  let v=el.value;
+  if(v=='__isi'){let isi=prompt('Tulis statusnya sendiri, Min:','');if(!isi||!isi.trim()){render();return;}v=isi.trim();}
+  if(v==(d.status||'Belum')){render();return;}
+  d.status=v;
+  let n=new Date();
+  d.statusTgl=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+  localStorage.setItem('rose',JSON.stringify(dataSudah));
+  render();
+}
+function tambahKolomStatus(){
+  [['tbodyDaftar',7],['tbodySudah',-1]].forEach(function(cfg){
+    let tb=document.getElementById(cfg[0]);if(!tb)return;
+    let tabel=tb.closest('table'),tr=tabel.querySelector('tr');
+    if(!tr.dataset.status){
+      let th=document.createElement('th');th.innerText='Status';
+      tr.insertBefore(th,cfg[1]<0?tr.lastElementChild:tr.children[cfg[1]]);
+      tr.dataset.status='1';
+    }
+    Array.from(tb.rows).forEach(function(row,i){
+      if(row.dataset.status||!dataSudah[i])return;
+      let td=document.createElement('td');td.innerHTML=statusHTML(dataSudah[i]);
+      row.insertBefore(td,cfg[1]<0?row.lastElementChild:row.children[cfg[1]]);
+      row.dataset.status='1';
+    });
+  });
+}
+const renderAsli=render;
+render=function(){renderAsli();tambahKolomStatus();};
+render();
+// tombol Keluar
+let btnKeluar=document.createElement('a');
+btnKeluar.innerHTML='🚪 KELUAR';
+btnKeluar.style.cssText='background:#DC2626;color:#fff;font-weight:700;margin-top:14px';
+btnKeluar.onclick=function(){
+  if(!confirm('Keluar dari ROSE, Min? Data tetap tersimpan.'))return;
+  document.querySelector('aside').style.display='none';
+  document.querySelector('main').style.display='none';
+  let o=document.createElement('div');
+  o.style.cssText='margin:auto;text-align:center;padding:60px 20px';
+  o.innerHTML='<h2>🌹 ROSE</h2><p style="margin:12px 0;color:#555">Sudah keluar, Min. Data tetap tersimpan aman.</p>';
+  let b=document.createElement('button');
+  b.innerText='🔐 MASUK LAGI';b.style.cssText='width:auto;padding:12px 28px;background:#0F766E';
+  b.onclick=function(){o.remove();document.querySelector('aside').style.display='';document.querySelector('main').style.display='';buka('dashboard');};
+  o.appendChild(b);document.body.appendChild(o);
+};
+document.querySelector('aside').appendChild(btnKeluar);
+</script>
 </body>
 </html>
