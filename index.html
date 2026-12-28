@@ -669,7 +669,18 @@ dataSudah=[];
 localStorage.setItem('rose','[]');
 render();
 alert('Semua data sudah dihapus Min');
-};},600);
+};
+// 6. Ikat tombol pagination langsung
+[['kontrolDaftar','daftar'],['kontrolSudah','sudah']].forEach(function(cfg){
+let k=document.getElementById(cfg[0]);if(!k)return;
+let sel=k.querySelector('select');
+if(sel)sel.onchange=function(){try{window[cfg[1]+'Per'](this.value);}catch(e){alert('Error: '+e.message);}};
+k.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('Berikutnya'))b.onclick=function(){try{window[cfg[1]+'Geser'](1);}catch(e){alert('Error: '+e.message);}};
+if(b.textContent.includes('Sebelumnya'))b.onclick=function(){try{window[cfg[1]+'Geser'](-1);}catch(e){alert('Error: '+e.message);}};
+});
+});
+},600);
 </script>
 </body>
 </html>
