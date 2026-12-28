@@ -509,36 +509,6 @@ btnKeluar.onclick=function(){
 document.querySelector('aside').appendChild(btnKeluar);
 </script>
 <script>
-document.querySelectorAll('small').forEach(function(s){
-if(s.textContent.includes('Pemutahiran Objek')){
-let kartu=s.closest('.stat')||s.parentElement.parentElement;
-kartu.outerHTML='<div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px">'
-+'<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid #E53935"><div style="font-size:12px;color:#666">🚫 Belum Terdaftar</div><div style="font-size:26px;font-weight:bold">0</div></div>'
-+'<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid #FB8C00"><div style="font-size:12px;color:#666">✉️ Pemberitahuan 1</div><div style="font-size:26px;font-weight:bold">0</div></div>'
-+'<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid #F4511E"><div style="font-size:12px;color:#666">✉️ Pemberitahuan 2</div><div style="font-size:26px;font-weight:bold">0</div></div>'
-+'<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid #C62828"><div style="font-size:12px;color:#666">✉️ Pemberitahuan 3</div><div style="font-size:26px;font-weight:bold">0</div></div>'
-+'<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid #8E24AA"><div style="font-size:12px;color:#666">🏷️ Stiker Terpasang</div><div style="font-size:26px;font-weight:bold">0</div></div>'
-+'<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid #3949AB"><div style="font-size:12px;color:#666">🚨 Penertiban</div><div style="font-size:26px;font-weight:bold">0</div></div>'
-+'<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid #43A047;grid-column:1/-1"><div style="font-size:12px;color:#666">✅ Sudah Terdaftar</div><div style="font-size:26px;font-weight:bold">0</div></div>'
-+'</div>';
-}
-});
-</script>
-<script>
-setInterval(function(){
-document.querySelectorAll('small').forEach(function(s){
-if(s.textContent.includes('Pemutahiran Objek')){
-let k=s.closest('.stat')||s.parentElement.parentElement;
-let nama=['🚫 Belum Terdaftar','✉️ Pemberitahuan 1','✉️ Pemberitahuan 2','✉️ Pemberitahuan 3','🏷️ Stiker Terpasang','🚨 Penertiban','✅ Sudah Terdaftar'];
-let warna=['#E53935','#FB8C00','#F4511E','#C62828','#8E24AA','#3949AB','#43A047'];
-k.outerHTML='<div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px">'+nama.map(function(n,i){
-return '<div style="background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;border-top:4px solid '+warna[i]+(i==6?';grid-column:1/-1':'')+'"><div style="font-size:12px;color:#666">'+n+'</div><div style="font-size:26px;font-weight:bold">0</div></div>';
-}).join('')+'</div>';
-}
-});
-},500);
-</script>
-<script>
 function cariData(o,d){
 let hasil=[];
 if(!o||d>3)return hasil;
@@ -551,68 +521,7 @@ Object.values(o).forEach(function(x){hasil=hasil.concat(cariData(x,d+1))});
 return hasil;
 }
 setInterval(function(){
-let arr=[];
-for(let i=0;i<localStorage.length;i++){
-try{
-let v=JSON.parse(localStorage.getItem(localStorage.key(i)));
-cariData(v,0).forEach(function(a){if(a.length>arr.length)arr=a});
-}catch(e){}
-}
-let hitung={'🚫 Belum Terdaftar':0,'✉️ Pemberitahuan 1':0,'✉️ Pemberitahuan 2':0,'✉️ Pemberitahuan 3':0,'🏷️ Stiker Terpasang':0,'🚨 Penertiban':0,'✅ Sudah Terdaftar':0};
-arr.forEach(function(o){
-let s=JSON.stringify(o).toLowerCase();
-if(s.includes('pemberitahuan 1'))hitung['✉️ Pemberitahuan 1']++;
-else if(s.includes('pemberitahuan 2'))hitung['✉️ Pemberitahuan 2']++;
-else if(s.includes('pemberitahuan 3'))hitung['✉️ Pemberitahuan 3']++;
-else if(s.includes('stiker'))hitung['🏷️ Stiker Terpasang']++;
-else if(s.includes('penertiban'))hitung['🚨 Penertiban']++;
-else if(s.includes('sudah terdaftar'))hitung['✅ Sudah Terdaftar']++;
-else if(s.includes('belum'))hitung['🚫 Belum Terdaftar']++;
-});
-document.querySelectorAll('div').forEach(function(d){
-let t=d.textContent.trim();
-if(hitung.hasOwnProperty(t)&&d.nextElementSibling){
-d.nextElementSibling.textContent=hitung[t];
-}
-});
-},700);
-</script> 
-  <script>
-setInterval(function(){
-let total=0;
-document.querySelectorAll('small').forEach(function(s){
-if(s.textContent.includes('Total Objek')){
-total=parseInt(s.parentElement.textContent.replace(/[^0-9]/g,''))||0;
-}
-});
-let lain=['✉️ Pemberitahuan 1','✉️ Pemberitahuan 2','✉️ Pemberitahuan 3','🏷️ Stiker Terpasang','🚨 Penertiban','✅ Sudah Terdaftar'];
-let jumlah=0,belum=null;
-document.querySelectorAll('div').forEach(function(d){
-let t=d.textContent.trim();
-if(lain.includes(t)&&d.nextElementSibling){
-jumlah+=parseInt(d.nextElementSibling.textContent)||0;
-}
-if(t=='🚫 Belum Terdaftar'&&d.nextElementSibling){
-belum=d.nextElementSibling;
-}
-});
-if(belum&&total)belum.textContent=total-jumlah;
-},300);
-</script>
-  <script>
-function cariData(o,d){
-let hasil=[];
-if(!o||d>3)return hasil;
-if(Array.isArray(o)){
-if(o.length&&typeof o[0]=='object')hasil.push(o);
-o.forEach(function(x){hasil=hasil.concat(cariData(x,d+1))});
-}else if(typeof o=='object'){
-Object.values(o).forEach(function(x){hasil=hasil.concat(cariData(x,d+1))});
-}
-return hasil;
-}
-setInterval(function(){
-// 1. Ganti kartu Pemutahiran Objek jadi 7 kartu status, dilipat
+// 1. Kartu Pemutahiran jadi 7 kartu status, dilipat jadi 1 kolom Status
 document.querySelectorAll('small').forEach(function(s){
 if(s.textContent.includes('Pemutahiran Objek')){
 let k=s.closest('.stat')||s.parentElement.parentElement;
@@ -655,7 +564,6 @@ else if(s.includes('penertiban'))hitung['🚨 Penertiban']++;
 else if(s.includes('sudah terdaftar'))hitung['✅ Sudah Terdaftar']++;
 else if(s.includes('belum'))hitung['🚫 Belum Terdaftar']++;
 });
-// 3. Sisanya masuk Belum Terdaftar
 let total=0;
 document.querySelectorAll('small').forEach(function(s){
 if(s.textContent.includes('Total Objek')){
@@ -672,7 +580,7 @@ if(hitung.hasOwnProperty(t)&&d.nextElementSibling){
 d.nextElementSibling.textContent=hitung[t];
 }
 });
-// 4. Kartu Realisasi Pajak dari objek Sudah Terdaftar
+// 3. Kartu Realisasi Pajak dari objek Sudah Terdaftar
 let totalPajak=null;
 document.querySelectorAll('small').forEach(function(s){
 if(s.textContent.includes('Total Pajak'))totalPajak=s.closest('.stat')||s.parentElement.parentElement;
@@ -685,19 +593,83 @@ kartu.innerHTML='<div><small>Realisasi Pajak</small><b id="nilaiRealisasi" style
 totalPajak.parentNode.insertBefore(kartu,totalPajak.nextSibling);
 }
 let jumlah=0;
-let tabel=document.querySelectorAll('table')[0];
-if(tabel){
+let sudahDihitung={};
+document.querySelectorAll('table').forEach(function(tabel){
 tabel.querySelectorAll('tr').forEach(function(tr){
 let sel=tr.querySelector('select');
 if(sel&&sel.value.includes('Sudah Terdaftar')){
+let kunci=tr.cells[1]?tr.cells[1].textContent.trim():'';
+if(kunci&&sudahDihitung[kunci])return;
+if(kunci)sudahDihitung[kunci]=1;
 let rp=tr.textContent.match(/Rp\s*[\d.]+/g);
-if(rp)jumlah+=parseInt(rp[rp.length-1].replace(/[^0-9]/g,''))||0;
+let angka=rp?rp[rp.length-1]:null;
+if(!angka){
+let m=tr.textContent.match(/\d{1,3}(?:\.\d{3})+/g);
+if(m)angka=m[m.length-1];
+}
+if(angka)jumlah+=parseInt(angka.replace(/[^0-9]/g,''))||0;
 }
 });
-}
+});
 let el=document.getElementById('nilaiRealisasi');
 if(el)el.textContent='Rp '+jumlah.toLocaleString('id-ID');
-},500);
+// 4. Hilangkan kolom Status di Pendataan Objek
+let tabelPertama=document.querySelectorAll('table')[0];
+if(tabelPertama){
+let indeks=-1;
+tabelPertama.querySelectorAll('th').forEach(function(th,i){
+if(th.textContent.trim()=='Status')indeks=i;
+});
+if(indeks>=0){
+tabelPertama.querySelectorAll('tr').forEach(function(tr){
+if(tr.cells[indeks])tr.cells[indeks].style.display='none';
+});
+}
+}
+// 5. Centang beberapa + Hapus Dipilih + Hapus Semua
+document.querySelectorAll('table').forEach(function(tabel,ti){
+if(ti>1)return;
+if(!document.getElementById('tombolHapus'+ti)){
+let wadah=document.createElement('div');
+wadah.id='tombolHapus'+ti;
+wadah.style.cssText='display:flex;gap:8px;margin:10px 0';
+wadah.innerHTML='<button onclick="hapusDipilih()" style="flex:1;background:#FB8C00;color:white;border:0;border-radius:10px;padding:12px;font-weight:bold">🗑️ Hapus yang Dicentang</button><button onclick="hapusSemuaData()" style="flex:1;background:#E53935;color:white;border:0;border-radius:10px;padding:12px;font-weight:bold">⚠️ Hapus Semua</button>';
+tabel.parentNode.insertBefore(wadah,tabel);
+}
+tabel.querySelectorAll('tr').forEach(function(tr){
+let tombol=tr.querySelector('[onclick*="hapusSatu"]');
+if(!tombol||tr.querySelector('.cekHapus'))return;
+let m=tombol.getAttribute('onclick').match(/hapusSatu\(([^)]+)\)/);
+if(!m)return;
+let id=m[1].replace(/['"]/g,'');
+let cek=document.createElement('input');
+cek.type='checkbox';
+cek.className='cekHapus';
+cek.value=id;
+cek.style.cssText='width:20px;height:20px;margin-right:6px;vertical-align:middle';
+if(tr.cells[0])tr.cells[0].prepend(cek);
+});
+});
+window.hapusDipilih=function(){
+let ids=[];
+document.querySelectorAll('.cekHapus:checked').forEach(function(c){
+if(!ids.includes(c.value))ids.push(c.value);
+});
+if(!ids.length){alert('Centang dulu data yang mau dihapus Min');return;}
+if(!confirm('Hapus '+ids.length+' data yang dicentang? Nggak bisa dibalikin ya Min.'))return;
+dataSudah=dataSudah.filter(function(d){return !ids.includes(String(d.id))});
+localStorage.setItem('rose',JSON.stringify(dataSudah));
+render();
+alert(ids.length+' data sudah dihapus Min');
+};
+window.hapusSemuaData=function(){
+if(!confirm('HAPUS SEMUA data pendataan? Totalnya '+dataSudah.length+' data. Nggak bisa dibalikin ya Min.'))return;
+if(!confirm('Yakin beneran Min? Sekali lagi, ini hapus semua.'))return;
+dataSudah=[];
+localStorage.setItem('rose','[]');
+render();
+alert('Semua data sudah dihapus Min');
+};},600);
 </script>
 </body>
 </html>
