@@ -317,9 +317,9 @@ window.daftarPer=function(v){window.perDaftar=parseInt(v);window.halDaftar=1;ren
 window.sudahGeser=function(a){window.halSudah+=a;render();};
 window.sudahPer=function(v){window.perSudah=parseInt(v);window.halSudah=1;render();};
 function render(){
-  document.getElementById('statTotal').innerText=dataSudah.length;
-  document.getElementById('statUpdate').innerText=dataSudah.length;
-  document.getElementById('statPajak').innerText=fm(dataSudah.reduce(function(a,b){return a+b.pajak},0));
+var st1=document.getElementById('statTotal');if(st1)st1.innerText=dataSudah.length;
+var st2=document.getElementById('statUpdate');if(st2)st2.innerText=dataSudah.length;
+var st3=document.getElementById('statPajak');if(st3)st3.innerText=fm(dataSudah.reduce(function(a,b){return a+b.pajak},0)); 
   var totalHalDaftar=window.perDaftar>=9999?1:Math.max(1,Math.ceil(dataSudah.length/window.perDaftar));
   if(window.halDaftar>totalHalDaftar)window.halDaftar=totalHalDaftar;
   if(window.halDaftar<1)window.halDaftar=1;
