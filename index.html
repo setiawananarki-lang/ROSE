@@ -281,6 +281,65 @@ function kirimKeKalkulator(){document.getElementById('j').value=document.getElem
 function simpanDariKalkulator(){if(!lastHit)hit();let jenisKode=document.getElementById('j').value;let item={id:editId||Date.now(),tanggal:document.getElementById('tglObjek').value||new Date().toISOString().split('T')[0],nama:document.getElementById('namaObjek').value||('REKLAME '+jenisKode.toUpperCase()),judul:document.getElementById('judul').value||'-',jalan:document.getElementById('jalanObjek').value||('Jl. '+lastHit.jalan),jenis:document.getElementById('j').options[document.getElementById('j').selectedIndex].text,jenisKode:jenisKode,panjang:lastHit.P,lebar:lastHit.L,tinggi:document.getElementById('tinggi')?document.getElementById('tinggi').value:'',muka:lastHit.m,luas:lastHit.lu,hdpp:lastHit.hd,nsl:lastHit.nsl,nsr:lastHit.nsr,pajak:lastHit.pajak,retribusi:lastHit.retribusi||0,totalBayar:lastHit.totalBayar||lastHit.pajak,linkMaps:document.getElementById('linkMaps').value,lat:document.getElementById('lat').value,lon:document.getElementById('lon').value,wp:document.getElementById('judul').value||'',kec:document.getElementById('kec').value,kel:document.getElementById('kel').value,alamatWP:document.getElementById('jalanObjek').value,rin:lastHit.rin,foto:fotoData,jm:lastHit.jm,kl:lastHit.kl,kawasan:lastHit.kawasan,lebarJalan:lastHit.lebarJalan||document.getElementById('lebarJalanForm').value,lb:lastHit.lebarJalan};if(editId){let ix=dataSudah.findIndex(function(x){return x.id==editId});if(ix>-1)dataSudah[ix]=item;alert('BERHASIL DI-UPDATE, Alfatih!');}else{dataSudah.push(item);alert('BERHASIL, Alfatih! Tersimpan. Pajak: '+fm(item.pajak)+' Retribusi: '+fm(item.retribusi)+' Total: '+fm(item.totalBayar));}localStorage.setItem('rose',JSON.stringify(dataSudah));editId=null;fotoData='';document.getElementById('judulForm').innerText='➕ TAMBAH OBJEK - FORMULIR PENDATAAN OBJEK [ BARU ] - 2026';document.getElementById('btnSimpanForm').innerText='💾 SIMPAN OBJEK BARU';document.getElementById('btnBatalEdit').style.display='none';document.getElementById('btnSimpanKalk').innerText='💾 SIMPAN KE DAFTAR SUDAH DIDATA';buka('dashboard');}
 function simpanDariForm(){kirimKeKalkulator();setTimeout(function(){hit();simpanDariKalkulator();},200);}
 function render(){document.getElementById('statTotal').innerText=dataSudah.length;document.getElementById('statUpdate').innerText=dataSudah.length;document.getElementById('statPajak').innerText=fm(dataSudah.reduce(function(a,b){return a+b.pajak},0));let html2='';dataSudah.forEach(function(d,i){html2+='<tr><td>'+(i+1)+'</td><td>'+fotoHTML(d.foto)+'</td><td>'+d.nama+'</td><td>'+d.jalan+'</td><td>'+d.jenis+'</td><td>'+d.judul+'</td><td>'+d.panjang+' x '+d.lebar+' Muka '+d.muka+'</td><td><button type="button" onclick="bukaLokasi('+d.id+')" class="btn-mini" style="background:#2E9E4F;color:#fff">📍 Buka Maps</button></td><td><button type="button" onclick="cetakDariDaftar('+d.id+')" class="btn-mini" style="background:#FFD600">📄 Tegur</button> <button type="button" onclick="editSatu('+d.id+')" class="btn-mini" style="background:#1E88E5;color:#fff">✏️ Edit</button> <button type="button" onclick="hapusSatu('+d.id+')" class="btn-mini" style="background:#E53935;color:#fff">Hapus</button></td></tr>'});document.getElementById('tbodyDaftar').innerHTML=html2;let h2='';dataSudah.forEach(function(d,i){h2+='<tr><td>'+(i+1)+'</td><td>'+fotoHTML(d.foto)+'</td><td><b>'+d.nama+'</b></td><td>'+d.jalan+'</td><td>'+d.panjang+' x '+d.lebar+'</td><td>'+fm(d.pajak)+'</td><td><button type="button" onclick="cetakDariDaftar('+d.id+')" class="btn-mini" style="background:#FFD600">📄 Tegur</button> <button type="button" onclick="editSatu('+d.id+')" class="btn-mini" style="background:#1E88E5;color:#fff">✏️ Edit</button> <button type="button" onclick="hapusSatu('+d.id+')" class="btn-mini" style="background:#E53935;color:#fff">Hapus</button></td></tr>'});document.getElementById('tbodySudah').innerHTML=h2;document.getElementById('kosongSudah').style.display=dataSudah.length?'none':'block';}
+
+  function namaTampil(d){
+  var jenisDepan=(d.jenis||'').split('/')[0].trim();
+  var nama=(d.nama||'').trim();
+  if(!jenisDepan) return nama;
+  if(nama.toUpperCase().indexOf(jenisDepan.toUpperCase())===0) return nama;
+  return jenisDepan.toUpperCase()+' '+nama;
+}
+function buatKontrolHalaman(idTabel,idKontrol,halaman,perHalaman,total,namaFungsi){
+  var tbody=document.getElementById(idTabel);
+  if(!tbody) return;
+  var tabel=tbody.closest('table');
+  var kontrol=document.getElementById(idKontrol);
+  if(!kontrol){
+    kontrol=document.createElement('div');
+    kontrol.id=idKontrol;
+    kontrol.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px';
+    tabel.parentNode.insertBefore(kontrol,tabel);
+  }
+  var totalHalaman=perHalaman>=9999?1:Math.max(1,Math.ceil(total/perHalaman));
+  var mulai=total===0?0:(halaman-1)*perHalaman+1;
+  var selesai=perHalaman>=9999?total:Math.min(total,halaman*perHalaman);
+  var pilihan=[10,20,50,100,9999].map(function(n){
+    return '<option value="'+n+'"'+(n===perHalaman?' selected':'')+'>'+(n>=9999?'Semua':n)+'</option>';
+  }).join('');
+  kontrol.innerHTML='<span>Tampilkan</span><select onchange="'+namaFungsi+'Per(this.value)">'+pilihan+'</select><span>'+mulai+'-'+selesai+' dari '+total+' data</span><button type="button" class="btn-mini" onclick="'+namaFungsi+'Geser(-1)"'+(halaman<=1?' disabled':'')+'>Sebelumnya</button><span>Halaman '+halaman+' dari '+totalHalaman+'</span><button type="button" class="btn-mini" onclick="'+namaFungsi+'Geser(1)"'+(halaman>=totalHalaman?' disabled':'')+'>Berikutnya</button>';
+}
+window.halDaftar=window.halDaftar||1;
+window.perDaftar=window.perDaftar||20;
+window.halSudah=window.halSudah||1;
+window.perSudah=window.perSudah||20;
+window.daftarGeser=function(a){window.halDaftar+=a;render();};
+window.daftarPer=function(v){window.perDaftar=parseInt(v);window.halDaftar=1;render();};
+window.sudahGeser=function(a){window.halSudah+=a;render();};
+window.sudahPer=function(v){window.perSudah=parseInt(v);window.halSudah=1;render();};
+function render(){
+  document.getElementById('statTotal').innerText=dataSudah.length;
+  document.getElementById('statUpdate').innerText=dataSudah.length;
+  document.getElementById('statPajak').innerText=fm(dataSudah.reduce(function(a,b){return a+b.pajak},0));
+  var totalHalDaftar=window.perDaftar>=9999?1:Math.max(1,Math.ceil(dataSudah.length/window.perDaftar));
+  if(window.halDaftar>totalHalDaftar)window.halDaftar=totalHalDaftar;
+  if(window.halDaftar<1)window.halDaftar=1;
+  var awalDaftar=window.perDaftar>=9999?0:(window.halDaftar-1)*window.perDaftar;
+  var potongDaftar=window.perDaftar>=9999?dataSudah:dataSudah.slice(awalDaftar,awalDaftar+window.perDaftar);
+  buatKontrolHalaman('tbodyDaftar','kontrolDaftar',window.halDaftar,window.perDaftar,dataSudah.length,'daftar');
+  let html2='';
+  potongDaftar.forEach(function(d,i){html2+='<tr><td>'+(awalDaftar+i+1)+'</td><td>'+fotoHTML(d.foto)+'</td><td>'+namaTampil(d)+'</td><td>'+d.jalan+'</td><td>'+d.jenis+'</td><td>'+d.judul+'</td><td>'+d.panjang+' x '+d.lebar+' Muka '+d.muka+'</td><td><button type="button" onclick="bukaLokasi('+d.id+')" class="btn-mini" style="background:#2E9E4F;color:#fff">📍 Buka Maps</button></td><td><button type="button" onclick="cetakDariDaftar('+d.id+')" class="btn-mini" style="background:#FFD600">📄 Tegur</button> <button type="button" onclick="editSatu('+d.id+')" class="btn-mini" style="background:#1E88E5;color:#fff">✏️ Edit</button> <button type="button" onclick="hapusSatu('+d.id+')" class="btn-mini" style="background:#E53935;color:#fff">Hapus</button></td></tr>'});
+  document.getElementById('tbodyDaftar').innerHTML=html2;
+  var totalHalSudah=window.perSudah>=9999?1:Math.max(1,Math.ceil(dataSudah.length/window.perSudah));
+  if(window.halSudah>totalHalSudah)window.halSudah=totalHalSudah;
+  if(window.halSudah<1)window.halSudah=1;
+  var awalSudah=window.perSudah>=9999?0:(window.halSudah-1)*window.perSudah;
+  var potongSudah=window.perSudah>=9999?dataSudah:dataSudah.slice(awalSudah,awalSudah+window.perSudah);
+  buatKontrolHalaman('tbodySudah','kontrolSudah',window.halSudah,window.perSudah,dataSudah.length,'sudah');
+  let h2='';
+  potongSudah.forEach(function(d,i){h2+='<tr><td>'+(awalSudah+i+1)+'</td><td>'+fotoHTML(d.foto)+'</td><td><b>'+namaTampil(d)+'</b></td><td>'+d.jalan+'</td><td>'+d.panjang+' x '+d.lebar+'</td><td>'+fm(d.pajak)+'</td><td><button type="button" onclick="cetakDariDaftar('+d.id+')" class="btn-mini" style="background:#FFD600">📄 Tegur</button> <button type="button" onclick="editSatu('+d.id+')" class="btn-mini" style="background:#1E88E5;color:#fff">✏️ Edit</button> <button type="button" onclick="hapusSatu('+d.id+')" class="btn-mini" style="background:#E53935;color:#fff">Hapus</button></td></tr>'});
+  document.getElementById('tbodySudah').innerHTML=h2;
+  document.getElementById('kosongSudah').style.display=dataSudah.length?'none':'block';
+}
 function bukaLokasi(id){let d=dataSudah.find(function(x){return x.id==id});if(!d)return;if(d.linkMaps){window.open(d.linkMaps,'_blank');return;}if(d.lat&&d.lon){window.open('https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lon,'_blank');return;}window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.jalan+', Kota Tegal'),'_blank');}
 function hapusSatu(id){if(!confirm('Hapus, Min?'))return;dataSudah=dataSudah.filter(function(d){return d.id!=id});localStorage.setItem('rose',JSON.stringify(dataSudah));pilihanGabung.delete(String(id));pilihanPerhitungan.delete(String(id));render();}
 function renderTagih(){let s=document.getElementById('pilihTagih');let cur=s.value;s.innerHTML='<option value="">-- Pilih Objek --</option>';dataSudah.forEach(function(d){s.innerHTML+='<option value="'+d.id+'">'+d.nama+' - '+d.judul+' - '+fm(d.pajak)+'</option>'});if(cur)s.value=cur;if(!document.getElementById('tglSurat').value){let t=new Date();document.getElementById('tglSurat').value=t.toISOString().split('T')[0];}}
