@@ -351,6 +351,34 @@ function simpanDariPerhitungan(){let list=dataSudah.filter(function(d){return pi
 function simpanDariTagihan(){let id=document.getElementById('pilihTagih').value;let d=dataSudah.find(function(x){return x.id==id});if(!d){alert('Pilih objek dulu Min di SURAT TEGURAN Min.');return;}buatSurat();simpanArsipUmum('SURAT TEGURAN',{tgl:document.getElementById('tglSurat').value,no:document.getElementById('noSurat').value,sifat:document.getElementById('sifatSurat').value,lampiran:document.getElementById('lampiranSurat').value,perihal:document.getElementById('perihalKe').options[document.getElementById('perihalKe').selectedIndex].text,tahun:document.getElementById('tahunPajak').value,wp:document.getElementById('wpTagih').value||d.judul||d.nama,alamat:document.getElementById('alamatTagih').value||d.jalan,batas:document.getElementById('batasBayar').value,kontak:document.getElementById('kontakSurat').value,ttdNama:document.getElementById('ttdNama').value,ttdNip:document.getElementById('ttdNip').value,ttdJabatan:document.getElementById('ttdJabatan').value},[d]);}
 function simpanDariGabung(){let list=dataSudah.filter(function(d){return pilihanGabung.has(String(d.id))});if(!list.length){alert('Centang dulu Min di GABUNG Min.');return;}simpanArsipUmum('GABUNG',{tgl:document.getElementById('tglGabung').value,no:document.getElementById('noGabung').value,tahun:document.getElementById('tahunGabung').value,perihal:document.getElementById('perihalGabung').options[document.getElementById('perihalGabung').selectedIndex].text,wp:document.getElementById('wpGabung').value,alamat:document.getElementById('alamatGabung').value},list);}
 function renderPerhitungan(){let q=(document.getElementById('cariPerhitungan').value||'').toLowerCase();let tb=document.getElementById('tbodyPerhitungan');let html='';dataSudah.forEach(function(d){if((d.nama+' '+d.jalan+' '+d.judul).toLowerCase().indexOf(q)==-1)return;let chk=pilihanPerhitungan.has(String(d.id))?'checked':'';html+='<tr><td><input type="checkbox" class="chk" '+chk+' onchange="togglePerhitungan(\''+d.id+'\')"></td><td>'+fotoHTML(d.foto)+'</td><td>'+d.nama+'</td><td>'+d.jalan+'</td><td>'+d.jenis+'</td><td>'+d.panjang+' x '+d.lebar+'</td><td>'+fm(d.pajak)+'</td></tr>';});tb.innerHTML=html;updatePerhitungan();}
+let halPerhitungan=1,perPerhitungan=20,qPerhitunganTerakhir='';
+function renderPerhitungan(){
+let q=(document.getElementById('cariPerhitungan').value||'').toLowerCase();
+if(q!==qPerhitunganTerakhir){qPerhitunganTerakhir=q;halPerhitungan=1;}
+let tb=document.getElementById('tbodyPerhitungan');
+let list=dataSudah.filter(function(d){return (d.nama+' '+d.jalan+' '+d.judul).toLowerCase().indexOf(q)>-1;});
+let totalHal=Math.max(1,Math.ceil(list.length/perPerhitungan));
+if(halPerhitungan>totalHal)halPerhitungan=totalHal;
+let mulai=(halPerhitungan-1)*perPerhitungan;
+let potong=list.slice(mulai,mulai+perPerhitungan);
+let html='';
+potong.forEach(function(d){
+let chk=pilihanPerhitungan.has(String(d.id))?'checked':'';
+html+='<tr><td><input type="checkbox" class="chk" '+chk+' onchange="togglePerhitungan(\''+d.id+'\')"></td><td>'+fotoHTML(d.foto)+'</td><td>'+d.nama+'</td><td>'+d.jalan+'</td><td>'+d.jenis+'</td><td>'+d.panjang+' x '+d.lebar+'</td><td>'+fm(d.pajak)+'</td></tr>';
+});
+tb.innerHTML=html;
+let pg=document.getElementById('pagPerhitungan');
+if(!pg){pg=document.createElement('div');pg.id='pagPerhitungan';let tbl=tb.closest('table');tbl.parentNode.insertBefore(pg,tbl);}
+pg.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">'
++'<label>Tampilkan <select onchange="perPerhitungan=+this.value;halPerhitungan=1;renderPerhitungan()">'
++[10,20,50,100].map(function(n){return '<option value="'+n+'"'+(n===perPerhitungan?' selected':'')+'>'+n+'</option>';}).join('')
++'</select></label>'
++'<span>'+(list.length?mulai+1:0)+'-'+Math.min(mulai+perPerhitungan,list.length)+' dari '+list.length+' data</span>'
++'<button type="button" '+(halPerhitungan<=1?'disabled':'')+' onclick="halPerhitungan--;renderPerhitungan()">Sebelumnya</button>'
++'<span>Halaman '+halPerhitungan+' dari '+totalHal+'</span>'
++'<button type="button" '+(halPerhitungan>=totalHal?'disabled':'')+' onclick="halPerhitungan++;renderPerhitungan()">Berikutnya</button></div>';
+updatePerhitungan();
+}
 function togglePerhitungan(id){let k=String(id);if(pilihanPerhitungan.has(k))pilihanPerhitungan.delete(k);else pilihanPerhitungan.add(k);updatePerhitungan();}
 function updatePerhitungan(){let list=dataSudah.filter(function(d){return pilihanPerhitungan.has(String(d.id))});let total=list.reduce(function(a,b){return a+b.pajak},0);document.getElementById('jmlPerhitungan').innerText=list.length;document.getElementById('totalPerhitungan').innerText=fm(total);if(list.length==0){document.getElementById('wrapPerhitungan').style.display='none';document.getElementById('kosongPerhitungan').style.display='block';return;}document.getElementById('wrapPerhitungan').style.display='block';document.getElementById('kosongPerhitungan').style.display='none';let tgl=document.getElementById('tglPerhitungan').value||new Date().toISOString().split('T')[0];let tglID=new Date(tgl+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});let wp=document.getElementById('wpPerhitungan').value||list[0].judul||list[0].nama;let alamat=document.getElementById('alamatPerhitungan').value||list[0].jalan;if(!document.getElementById('wpPerhitungan').value)document.getElementById('wpPerhitungan').value=wp;if(!document.getElementById('alamatPerhitungan').value)document.getElementById('alamatPerhitungan').value=alamat;document.getElementById('pNo2').innerText=document.getElementById('noPerhitungan').value;document.getElementById('pTahun2').innerText=document.getElementById('tahunPerhitungan').value;document.getElementById('pTgl2').innerText=tglID;let rows='';let fotos='';list.forEach(function(d,i){rows+='<tr><td>'+(i+1)+'</td><td class="l">'+d.nama+'</td><td class="l">'+d.jalan+'</td><td>'+d.jenis+'</td><td>1</td><td>'+(d.luas||0).toFixed(2)+'</td><td>'+(d.kl||'-')+'</td><td>'+(d.muka||1)+'</td><td>'+(d.tinggi||'-')+'</td><td>Non Sarpras</td><td>'+(d.lebarJalan||d.lb||'-')+'</td><td>'+(d.kawasan||'-')+'</td><td>'+fm(d.pajak)+'</td></tr>';if(d.foto)fotos+='<div class="fotoItem"><img src="'+d.foto+'"><small>'+(i+1)+'. '+d.panjang+' x '+d.lebar+' m, '+(d.muka||1)+' muka ('+(d.luas||0).toFixed(2).replace('.',',')+' m²)'+'</small></div>';});document.getElementById('pTabel2').innerHTML=rows;document.getElementById('pFotoWrap').innerHTML=fotos;document.getElementById('pTotal2').innerText=fm(total);}
 function cetakPerhitunganSaja(){if(pilihanPerhitungan.size==0){alert('Centang dulu Min.');return;}document.body.className='print-perhitungan print-lembar2';document.getElementById('wrapPerhitungan').style.display='block';setTimeout(function(){window.print();setTimeout(function(){document.body.className='';},500);},200);}
