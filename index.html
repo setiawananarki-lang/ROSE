@@ -480,9 +480,10 @@ function tambahKolomStatus(){
       tr.dataset.status='1';
     }
     Array.from(tb.rows).forEach(function(row,i){
-      if(row.dataset.status||!dataSudah[i])return;
-      let td=document.createElement('td');td.innerHTML=statusHTML(dataSudah[i]);
-      row.insertBefore(td,cfg[1]<0?row.lastElementChild:row.children[cfg[1]]);
+  let idx=parseInt(row.cells[0].innerText)-1;
+  if(row.dataset.status||!dataSudah[idx])return;
+  let td=document.createElement('td');td.innerHTML=statusHTML(dataSudah[idx]);
+          row.insertBefore(td,cfg[1]<0?row.lastElementChild:row.children[cfg[1]]);
       row.dataset.status='1';
     });
   });
@@ -593,24 +594,13 @@ kartu.innerHTML='<div><small>Realisasi Pajak</small><b id="nilaiRealisasi" style
 totalPajak.parentNode.insertBefore(kartu,totalPajak.nextSibling);
 }
 let jumlah=0;
-let sudahDihitung={};
-document.querySelectorAll('table').forEach(function(tabel){
-tabel.querySelectorAll('tr').forEach(function(tr){
-let sel=tr.querySelector('select');
-if(sel&&sel.value.includes('Sudah Terdaftar')){
-let kunci=tr.cells[1]?tr.cells[1].textContent.trim():'';
-if(kunci&&sudahDihitung[kunci])return;
-if(kunci)sudahDihitung[kunci]=1;
-let rp=tr.textContent.match(/Rp\s*[\d.]+/g);
-let angka=rp?rp[rp.length-1]:null;
-if(!angka){
-let m=tr.textContent.match(/\d{1,3}(?:\.\d{3})+/g);
-if(m)angka=m[m.length-1];
-}
-if(angka)jumlah+=parseInt(angka.replace(/[^0-9]/g,''))||0;
-}
+try{
+let semua=(typeof dataSudah!=='undefined'&&Array.isArray(dataSudah)&&dataSudah.length)?dataSudah:JSON.parse(localStorage.getItem('rose')||'[]');
+semua.forEach(function(d){
+let st=d.status||d.keterangan||d.tindakLanjut||'';
+if(st.includes('Sudah Terdaftar'))jumlah+=Number(d.pajak)||0;
 });
-});
+}catch(e){}
 let el=document.getElementById('nilaiRealisasi');
 if(el)el.textContent='Rp '+jumlah.toLocaleString('id-ID');
 // 4. Hilangkan kolom Status di Pendataan Objek
@@ -681,6 +671,18 @@ if(b.textContent.includes('Sebelumnya'))b.onclick=function(){try{window[cfg[1]+'
 });
 });
 },600);
+</script> 
+<script>
+setInterval(function(){
+  document.querySelectorAll('button,a').forEach(function(el){
+    let t = el.innerText.trim();
+    if(t.includes('GABUNG TAGIHAN') || t.includes('KIRIM WA - FILE PDF')){
+      el.style.display = 'none';
+    }
+    if((t.includes('Tegur') || t === 'Hapus') && el.parentElement.innerText.includes('Edit')){
+    }
+  });
+}, 500);
 </script>
 </body>
 </html>
