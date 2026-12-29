@@ -674,26 +674,36 @@ if(b.textContent.includes('Sebelumnya'))b.onclick=function(){try{window[cfg[1]+'
 </script> 
 <script>
 setInterval(function(){
-  document.querySelectorAll('button,a,div,li').forEach(function(el){
-    let t = el.innerText ? el.innerText.trim() : '';
-    if(t.length < 40 && (t.includes('GABUNG TAGIHAN') || t.includes('KIRIM WA - FILE PDF'))){
+  document.querySelectorAll('button,a').forEach(function(el){
+    let t = el.innerText.trim();
+    if(t.includes('KIRIM WA - FILE PDF')){
       el.style.display = 'none';
     }
-    if((t.includes('Tegur') || t === 'Hapus') && el.parentElement && el.parentElement.innerText.includes('Edit')){
+    if((t.includes('Tegur') || t === 'Hapus') && el.parentElement.innerText.includes('Edit')){
       el.style.display = 'none';
     }
   });
-  let label = ['Belum Terdaftar','Pemberitahuan 1','Pemberitahuan 2','Stiker','Sudah Terdaftar','Sudah Bayar'];
+  document.querySelectorAll('div,li').forEach(function(el){
+    let t = el.innerText ? el.innerText.trim() : '';
+    if(t.length < 40 && t.includes('GABUNG TAGIHAN')){
+      el.style.display = 'none';
+    }
+  });
+  let label = ['Belum Terdaftar','Pemberitahuan 1','Pemberitahuan 2','Pemberitahuan 3','Stiker','Penertiban','Sudah Terdaftar'];
   document.querySelectorAll('div').forEach(function(el){
-    if(label.includes(el.innerText.trim()) && el.parentElement && el.parentElement.parentElement){
+    let t = el.innerText ? el.innerText.trim() : '';
+    if(el.children.length === 0 && t.length < 40 && label.some(function(x){ return t.includes(x); })){
       let kotak = el.parentElement;
-      let wadah = kotak.parentElement;
-      wadah.style.display = 'grid';
-      wadah.style.gridTemplateColumns = 'repeat(3, 1fr)';
-      wadah.style.gap = '8px';
-      kotak.style.padding = '8px 4px';
-      kotak.style.minWidth = '0';
-      el.style.fontSize = '11px';
+      let wadah = kotak ? kotak.parentElement : null;
+      if(wadah && wadah.children.length >= 6){
+        wadah.style.display = 'grid';
+        wadah.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        wadah.style.gap = '8px';
+        kotak.style.padding = '8px 4px';
+        kotak.style.minWidth = '0';
+        el.style.fontSize = '11px';
+        if(kotak.children[0]) kotak.children[0].style.fontSize = '20px';
+      }
     }
   });
 }, 500);
