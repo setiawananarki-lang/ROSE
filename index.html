@@ -684,5 +684,15 @@ setInterval(function(){
   });
 }, 500);
 </script>
+  <script>
+setInterval(function(){
+  document.querySelectorAll('button').forEach(function(el){
+    var t = el.innerText.trim();
+    if((t.includes('Tegur') || t === 'Hapus') && el.parentElement && el.parentElement.innerText.includes('Edit')){
+      el.remove();
+    }
+  });
+}, 300);
+</script>
 </body>
 </html>
